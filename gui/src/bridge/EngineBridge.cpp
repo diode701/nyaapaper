@@ -9,13 +9,7 @@
 EngineBridge::EngineBridge(QObject *parent)
     : QObject(parent)
 {
-    for (const QScreen *screen : QGuiApplication::screens()) {
-        const QString name = screen->name();
-        if (!name.isEmpty())
-            m_detected << name;
-    }
-    if (m_detected.isEmpty())
-        m_detected = {QStringLiteral("eDP-1")};   // Settings.getMonitors() fallback
+    scanScreens();
     m_monitors = m_detected;
 
     m_mock = qEnvironmentVariableIsSet("NYAA_MOCK");
@@ -36,14 +30,42 @@ EngineBridge::EngineBridge(QObject *parent)
     });
 }
 
-void EngineBridge::setCustomMonitors(const QStringList &names)
+void EngineBridge::scanScreens()
+{
+    m_detected.clear();
+    for (const QScreen *screen : QGuiApplication::screens()) {
+        const QString name = screen->name();
+        if (!name.isEmpty())
+            m_detected << name;
+    }
+    if (m_detected.isEmpty())
+        m_detected = {QStringLiteral("eDP-1")};   // Settings.getMonitors() fallback
+}
+
+void EngineBridge::combineMonitors()
 {
     QStringList all = m_detected;
-    for (const QString &name : names)
+    for (const QString &name : m_custom)
         if (!name.trimmed().isEmpty() && !all.contains(name.trimmed()))
             all << name.trimmed();
     if (all == m_monitors)
         return;
     m_monitors = all;
     emit monitorsChanged();
+}
+
+void EngineBridge::setCustomMonitors(const QStringList &names)
+{
+    m_custom = names;
+    combineMonitors();
+}
+
+bool EngineBridge::detectMonitors()
+{
+    if (m_lastDetect.isValid() && m_lastDetect.elapsed() < kDetectCooldownMs)
+        return false;
+    m_lastDetect.start();
+    scanScreens();
+    combineMonitors();
+    return true;
 }

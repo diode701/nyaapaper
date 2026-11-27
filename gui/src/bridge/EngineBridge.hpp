@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QElapsedTimer>
 #include <QMap>
 #include <QObject>
 #include <QStringList>
@@ -37,6 +38,11 @@ public:
     /// Detected screens first, then names added by hand (Settings).
     void setCustomMonitors(const QStringList &names);
 
+    /// Java: NyaaLauncher.detectMonitors, the "Detect Monitors" button. Reads
+    /// the screens again (F5, Settings → Monitors). At most once per
+    /// kDetectCooldownMs; returns false when it was asked again too soon.
+    Q_INVOKABLE bool detectMonitors();
+
     /// Run this exact command on the monitor; the answer is applyFinished().
     void apply(const QString &monitor, const EngineRequest &request) { m_engine->apply(monitor, request); }
 
@@ -49,9 +55,16 @@ Q_SIGNALS:
     void error(const QString &message);
 
 private:
+    static constexpr int kDetectCooldownMs = 6000;
+
+    void scanScreens();      // Qt's screen list into m_detected
+    void combineMonitors();  // m_detected + m_custom into m_monitors
+
     std::unique_ptr<IEngine> m_engine;
     QVariantMap m_running;
     QStringList m_detected;
+    QStringList m_custom;
     QStringList m_monitors;
+    QElapsedTimer m_lastDetect;
     bool m_mock = false;
 };

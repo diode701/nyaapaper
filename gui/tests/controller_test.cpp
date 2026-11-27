@@ -228,6 +228,18 @@ int main(int argc, char *argv[])
         QObject::disconnect(watch);
     }
 
+    // ---- J7: detectMonitors (F5 / Settings → Detect) ---------------------------
+    {
+        engine.setCustomMonitors({"TEST-EXTRA"});
+        int changes = 0;
+        auto watch = QObject::connect(&engine, &EngineBridge::monitorsChanged, [&changes] { ++changes; });
+        assert(engine.detectMonitors());               // the first press runs
+        assert(engine.monitors().contains("TEST-EXTRA")); // hand-added names survive a detect
+        assert(!engine.detectMonitors());              // pressed again at once: refused
+        assert(changes == 0);                          // same screens: no change signal
+        QObject::disconnect(watch);
+    }
+
     std::puts("controller tests passed");
     return 0;
 }

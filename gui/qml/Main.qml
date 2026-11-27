@@ -69,6 +69,8 @@ ApplicationWindow {
     readonly property bool keysEnabled: !app.settingsOpen && (app.view !== 0 || !browser.searchOpen)
 
     Shortcut { sequence: "Ctrl+Q"; onActivated: Qt.quit() }
+    // Java's "Detect Monitors" button, in every view
+    Shortcut { sequence: "F5"; onActivated: app.detectMonitors() }
     Shortcut { sequence: "Q";       enabled: app.keysEnabled; onActivated: Qt.quit() }
 
     Shortcut { sequence: "Left";   enabled: app.keysEnabled && app.view === 0; onActivated: browser.move(-1, 0) }
@@ -355,6 +357,14 @@ ApplicationWindow {
             toast.show("engine stopped on " + monitor + " (code " + code + ")")
             Engine.refreshRunning()
         }
+    }
+
+    /// F5 and Settings → Monitors → Detect: read the screens again.
+    function detectMonitors() {
+        if (Engine.detectMonitors())
+            toast.show("monitors: " + Engine.monitors.join(", "))
+        else
+            toast.show("monitors were just detected, try again in a few seconds")
     }
 
     /// Keyboard focus belongs to the open overlay, else to the window's keys.

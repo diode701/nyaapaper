@@ -24,6 +24,7 @@ Rectangle {
         ["M", "playlists"],
         ["S", "settings"],
         ["G", "gif previews: " + (Settings.animationMode === 2 ? "always" : Settings.animationMode === 1 ? "hover" : "off")],
+        ["F5", "detect monitors again"],
         ["CTRL+Q", "quit (wallpapers keep running)"],
     ]
 

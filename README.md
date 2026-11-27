@@ -214,6 +214,7 @@ A corrupt or missing `config.json` falls back to defaults instead of crashing.
 | `S` | Settings |
 | `G` | Cycle animated previews: always / hover / off |
 | `?` or `H` | Show all keys |
+| `F5` | Detect monitors again (any view; also Settings → Monitors → Detect) |
 | `Ctrl+Q` | Quit (wallpapers keep running) |
 
 ### Properties

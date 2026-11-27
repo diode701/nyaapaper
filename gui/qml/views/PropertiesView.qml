@@ -79,6 +79,14 @@ Item {
         target: Controller
         function onStatus(message) { view.status = message }
     }
+    // a detect (F5) may drop the selected monitor: fall back to the first one
+    Connections {
+        target: Engine
+        function onMonitorsChanged() {
+            if (Engine.monitors.indexOf(view.targetMonitor) < 0)
+                view.targetMonitor = Engine.monitors.length > 0 ? Engine.monitors[0] : ""
+        }
+    }
 
     function cycleMonitor(delta) {
         const monitors = Engine.monitors

@@ -324,7 +324,12 @@ Item {
                                 Layout.preferredHeight: 160
                                 selected: ""
                             }
-                            Note { text: "Detected: " + Engine.monitors.join(", ") }
+                            RowLayout {
+                                spacing: 12
+                                Note { text: "Detected: " + Engine.monitors.join(", ") }
+                                // Java: NyaaLauncher's "Detect Monitors"
+                                ActionButton { text: "Detect"; keyHint: "F5"; onClicked: Engine.detectMonitors() }
+                            }
                             Line { label: "Extra monitors"
                                 FlatField {
                                     Layout.preferredWidth: 380
