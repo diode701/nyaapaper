@@ -69,11 +69,6 @@ qt_add_executable(nyaa-paper-qt
     src/ui/PreviewSettings.hpp
     src/ui/PreviewSettings.cpp
     ${GUI_DBUS_SOURCES}
-        src/domain/settings/Setting.h
-        src/domain/settings/Setting.cpp
-    src/domain/settings/SettingFactory.cpp
-    src/domain/settings/SettingList.cpp
-    src/domain/Renderer.cpp
 )
 
 qt_policy(SET QTP0004 NEW)
