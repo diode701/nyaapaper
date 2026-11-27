@@ -1,11 +1,11 @@
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, UNIX_EPOCH};
 
 use notify::event::{AccessKind, EventKind};
 use notify::{RecursiveMode, Watcher};
 use serde_json::json;
+use tokio::sync::Notify;
 use tracing::{info, warn};
 use zbus::Connection;
 
@@ -32,7 +32,7 @@ struct Entry {
 struct Inner {
     root: Mutex<PathBuf>,
     entries: Mutex<Vec<Entry>>,
-    dirty: Arc<AtomicBool>,
+    wake: Arc<Notify>,
     conn: Mutex<Option<Connection>>,
     watcher: Mutex<Option<notify::RecommendedWatcher>>,
 }
@@ -48,7 +48,7 @@ impl Library {
             inner: Arc::new(Inner {
                 root: Mutex::new(paths::workshop_root()),
                 entries: Mutex::new(Vec::new()),
-                dirty: Arc::new(AtomicBool::new(false)),
+                wake: Arc::new(Notify::new()),
                 conn: Mutex::new(None),
                 watcher: Mutex::new(None),
             }),
@@ -66,7 +66,7 @@ impl Library {
     /// whenever the GUI changes paths.workshop and asks for a rescan.
     fn rewatch(&self) {
         let root = self.inner.root.lock().unwrap().clone();
-        let dirty = self.inner.dirty.clone();
+        let wake = self.inner.wake.clone();
         let mut watcher = match notify::recommended_watcher(move |result: notify::Result<notify::Event>| {
             match result {
                 // Reading project.json during a scan produces Access events on
@@ -75,7 +75,7 @@ impl Library {
                     if !matches!(event.kind, EventKind::Access(_))
                         && !matches!(event.kind, EventKind::Access(AccessKind::Close(_)))
                     {
-                        dirty.store(true, Ordering::SeqCst);
+                        wake.notify_one();
                     }
                 }
                 Err(e) => warn!(%e, "watch error"),
@@ -95,18 +95,18 @@ impl Library {
         *self.inner.watcher.lock().unwrap() = Some(watcher);
     }
 
-    /// Watcher callback only raises a flag; one task turns that flag into a
-    /// rescan plus a signal, so a burst of Steam writes costs one refresh.
+    /// The watcher callback only wakes one task; that task sleeps until woken
+    /// (Java: watchService.take()), waits DEBOUNCE so a burst of Steam writes
+    /// costs one refresh, then rescans and signals. Idle, it never runs.
     pub fn start_watching(&self) {
         self.rewatch();
 
         let inner = self.inner.clone();
         tokio::spawn(async move {
             loop {
+                // A wake-up sent while we were scanning is kept, so nothing is missed.
+                inner.wake.notified().await;
                 tokio::time::sleep(DEBOUNCE).await;
-                if !inner.dirty.swap(false, Ordering::SeqCst) {
-                    continue;
-                }
                 let root = inner.root.lock().unwrap().clone();
                 let entries = scan(&root);
                 let total = entries.len() as u32;
