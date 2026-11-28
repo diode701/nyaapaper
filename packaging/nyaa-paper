@@ -11,21 +11,40 @@ set -e
 export NYAA_GUI="${NYAA_GUI:-/app/bin/nyaa-paper-qt}"
 export NYAA_ENGINE="${NYAA_ENGINE:-/app/bin/linux-wallpaperengine}"
 
-daemon_running() {
+name_owned() {
     # busctl is not in the runtime; gdbus is
     gdbus call --session --dest org.freedesktop.DBus \
         --object-path /org/freedesktop/DBus \
-        --method org.freedesktop.DBus.NameHasOwner org.nyaa.Paper 2>/dev/null \
+        --method org.freedesktop.DBus.NameHasOwner "$1" 2>/dev/null \
         | grep -q true
 }
 
+daemon_running() {
+    name_owned org.nyaa.Paper
+}
+
+# Autostart (--tray) can run before the desktop is up: the GUI then finds no
+# screens and no tray. Wait until the tray host (the panel) owns its name,
+# at most 30 s; desktops without one (plain GNOME) start after the 30 s.
+# A normal launch opens at once.
+wait_for_desktop() {
+    case " $* " in *" --tray "*) ;; *) return 0 ;; esac
+    end=$(( $(date +%s) + 30 ))
+    while [ "$(date +%s)" -lt "$end" ]; do
+        name_owned org.kde.StatusNotifierWatcher && return 0
+        sleep 0.2
+    done
+}
+
 if daemon_running; then
+    wait_for_desktop "$@"
     exec "$NYAA_GUI" "$@"
 fi
 
 # the GUI reads library/engine state once at startup, so open it only after
 # the daemon owns its name (it scans the workshop first; give it 5 s)
 (
+    wait_for_desktop "$@"
     for _ in $(seq 50); do
         daemon_running && break
         sleep 0.1
