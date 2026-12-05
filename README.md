@@ -55,7 +55,7 @@ the fixes this app needed (audio, web wallpapers, mouse input, Flatpak support).
 - **Screenshot on apply** into a folder you choose, one file per monitor — useful with pywal
 - **Themes** — nine palettes, or colours taken from the current wallpaper, from pywal, or from the system theme. Hover style, selection style, backdrop, tint and UI scale are configurable
 - **Monitor map** drawn from your real screen layout
-- **Tray** with autostart on login (`--tray` starts hidden)
+- **Tray** (`--tray` starts hidden); start on login is set up by hand for now, see [Start on login](#start-on-login)
 - Newly subscribed wallpapers appear live; unsubscribed ones disappear. Items that are not wallpapers (Wallpaper Engine "Asset" packs) are skipped
 - If an engine exits on its own, the status bar says which monitor it was
 
@@ -125,6 +125,43 @@ flatpak override --user --filesystem=~/.var/app/com.valvesoftware.Steam/.local/s
 then set the workshop path in Settings → Paths to
 `~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/workshop/content/431960`.
 
+### Start on login
+
+The Settings toggle is disabled for now: inside the Flatpak the app cannot
+write your desktop's autostart entry (autostart through the XDG Background
+portal is in progress). Set it up once by hand; `--tray` starts the app hidden
+in the tray and waits for your desktop to be ready before opening.
+
+**KDE Plasma, GNOME, XFCE, Cinnamon, MATE, LXQt, Budgie** (anything that
+follows the XDG autostart standard): create
+`~/.config/autostart/io.github.diode701.NyaaPaper.desktop`:
+
+```
+[Desktop Entry]
+Type=Application
+Name=Nyaa Paper
+Exec=flatpak run io.github.diode701.NyaaPaper --tray
+X-GNOME-Autostart-enabled=true
+```
+
+or add the app in your desktop's own autostart settings (KDE: System Settings →
+Autostart; GNOME: Tweaks → Startup Applications) and append `--tray` to its
+command.
+
+**Compositors and window managers without XDG autostart:**
+
+| | Add to your config |
+|---|---|
+| Hyprland | `exec-once = flatpak run io.github.diode701.NyaaPaper --tray` |
+| Sway | `exec flatpak run io.github.diode701.NyaaPaper --tray` |
+| i3 | `exec --no-startup-id flatpak run io.github.diode701.NyaaPaper --tray` |
+| niri | `spawn-at-startup "flatpak" "run" "io.github.diode701.NyaaPaper" "--tray"` |
+
+Without a tray host (plain GNOME, a bare compositor) the app still starts after
+waiting at most 30 s. To stop starting on login, delete the file or the line.
+Built from source instead of the Flatpak, use the path of your `nyaa-paper`
+launcher in place of `flatpak run io.github.diode701.NyaaPaper`.
+
 ---
 
 ## Build from source
@@ -171,7 +208,7 @@ Main `config.json` fields:
 | `paths.engine` | engine binary; empty = the bundled one |
 | `paths.pywal`, `paths.screenshots` | pywal cache; folder for screenshots on apply |
 | `startup.persistOnStart` | restore every monitor's last wallpaper and settings when the app starts |
-| `startup.autoStartOnBoot` | start in the tray on login |
+| `startup.autoStartOnBoot` | start in the tray on login (native installs only for now; see [Start on login](#start-on-login)) |
 | `ui.*` | palette, theme source, hover/selection style, backdrop, tint, scale, title screen, extra monitor names |
 | `preview.animation` | animated previews: `always`, `hover` or `off` |
 
