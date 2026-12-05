@@ -351,9 +351,14 @@ Item {
                                 Text { text: "put each monitor's last wallpaper back when the app starts"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
                             }
                             Line { label: "Start on login"
+                                // deprecated: inside the Flatpak the entry lands in the sandbox's
+                                // own config folder, which the desktop never reads (portal: in progress)
+                                enabled: false
+                                opacity: 0.5
                                 Toggle { checked: Config.autoStartOnBoot; onToggled: c => Config.autoStartOnBoot = c }
                                 Text { text: "hidden in the tray; also lets the session start the daemon"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
                             }
+                            Note { text: "Start on login: in progress. The Flatpak sandbox cannot write your desktop's autostart entry yet. Add one by hand: ~/.config/autostart/io.github.diode701.NyaaPaper.desktop with Exec=flatpak run io.github.diode701.NyaaPaper --tray (or use your desktop's Autostart settings)." }
                             Line { label: "Title screen"
                                 Toggle { checked: Config.titleScreen; onToggled: c => Config.titleScreen = c }
                                 Text { text: "start on the title screen; off goes straight to the browser"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
