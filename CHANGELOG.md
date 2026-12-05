@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.3.1] — 2026-12-05
+
+Fixes found by daily use of 0.3.0, plus two engine fixes for screenshots.
+
+### Added
+
+- **Detect monitors again** with `F5` (any view) or Settings → Monitors → Detect (Java's Detect Monitors)
+- **Autostart waits for the desktop** — started at login (`--tray`), the app could open before Wayland and the panel were ready, find no monitors and no tray; the launcher now waits up to 30 s for the desktop's tray host first
+
+### Changed
+
+- Library watcher sleeps until the folder actually changes instead of checking a flag every 300 ms (Java: `watchService.take()`)
+- Flatpak: the GUI is built with `cmake-ninja`
+- `docs/CLIENT-API.md` marked as deprecated
+- **Start on login** is disabled in Settings, with a note: inside the Flatpak the entry was written to the sandbox's own folder, which the desktop never reads, so the toggle did nothing. Add the entry by hand for now; autostart through the XDG Background portal is in progress
+
+### Fixed
+
+- **Number fields kept a stale value** — after opening another wallpaper, the screenshot delay, FPS limit, DRI_PRIME number and playlist interval could show your last number while the app silently used the default (screenshot delay always went back to 5)
+- **Toggles** follow the saved state instead of flipping themselves
+- **Opening the running wallpaper** now loads its saved settings instead of the defaults
+
+### Engine — bundled fork of linux-wallpaperengine
+
+- **Screenshots wait for real content** — video wallpapers whose decoder started late were captured as a black image; the delay now counts from the first real frame
+- `--screenshot-delay` is no longer capped at 5 frames (minimum 1)
+
+### Known issues
+
+- Presets need the wallpaper they are based on installed; if it is missing the engine exits
+- Light objects and a few script APIs are unsupported; a few scenes render blank
+- Screenshots of web wallpapers are untested in this release
+- Flatpak Steam needs a manual `flatpak override` (in the release notes)
+- Start on login needs a manual autostart entry in the Flatpak (README → Start on login)
+
+---
+
 ## [0.3.0] — 2026-11-21
 
 Complete rewrite of the JavaFX app as two native processes shipped as a Flatpak: a

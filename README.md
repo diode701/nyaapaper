@@ -105,7 +105,7 @@ A walkthrough of the original Java version, which this port follows:
 Download the bundle from [Releases](https://github.com/diode701/nyaapaper/releases), then:
 
 ```
-flatpak install --user ./nyaa-paper-0.3.0-x86_64.flatpak
+flatpak install --user ./nyaa-paper-0.3.1-x86_64.flatpak
 flatpak run io.github.diode701.NyaaPaper
 ```
 

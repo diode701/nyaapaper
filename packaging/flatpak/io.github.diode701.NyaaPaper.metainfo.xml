@@ -85,6 +85,17 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.3.1" date="2026-12-05">
+      <description>
+        <p>Fixes from daily use.</p>
+        <ul>
+          <li>Screenshots of video wallpapers are no longer black, and the delay works beyond 5 frames</li>
+          <li>Number fields keep the value you set after switching wallpapers</li>
+          <li>Monitors can be detected again with F5 or Settings</li>
+          <li>Starting at login waits for the desktop to be ready</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.3.0" date="2026-11-21">
       <description>
         <p>Rewrite of the JavaFX app as a native daemon and Qt client, shipped as a Flatpak.</p>
