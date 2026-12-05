@@ -35,7 +35,7 @@ def main() -> int:
     out = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else root / "packaging" / "flathub"
 
     commit = subprocess.run(
-        ["git", "-C", str(root), "rev-parse", sys.argv[1]], check=True, capture_output=True, text=True
+        ["git", "-C", str(root), "rev-parse", sys.argv[1] + "^{commit}"], check=True, capture_output=True, text=True
     ).stdout.strip()
 
     manifest = json.loads((local / f"{APP_ID}.json").read_text())
