@@ -37,7 +37,7 @@ Fixes found by daily use of 0.3.0, plus two engine fixes for screenshots.
 ### Known issues
 
 - Presets need the wallpaper they are based on installed; if it is missing the engine exits
-- Light objects and a few script APIs are unsupported; a few scenes render blank
+- Shadows, light cookies and tube lights are not implemented; a few scenes render blank
 - Screenshots of web wallpapers are untested in this release
 - Flatpak Steam needs a manual `flatpak override` (in the release notes)
 - Start on login needs a manual autostart entry in the Flatpak (README → Start on login)
@@ -154,8 +154,8 @@ rendering work.
 
 ### Known issues
 
-- Presets (workshop items that only reference another wallpaper) do not start yet
-- Light objects and a few script APIs are unsupported; a few scenes render blank
+- Presets (workshop items that only reference another wallpaper) need that wallpaper installed
+- Shadows, light cookies and tube lights are not implemented; a few scenes render blank
 - Screenshots of web and video wallpapers come out black (library previews are fine)
 - Flatpak Steam needs a manual `flatpak override` (in the release notes)
 - Interactive web wallpapers only play sound after a click

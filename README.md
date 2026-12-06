@@ -14,14 +14,15 @@
 
 ---
 
-Browse your Wallpaper Engine workshop subscriptions. Tweak each wallpaper's
-properties. Give every monitor its own wallpaper, settings and GPU. Build
-playlists. Close the window, and the wallpapers keep running.
+Nyaa Paper lets you browse your Wallpaper Engine workshop subscriptions, tweak
+each wallpaper's properties, and give every monitor its own wallpaper, settings
+and GPU. Playlists can rotate wallpapers on a timer, and since a background
+daemon runs them, closing the window does not stop anything.
 
-This is the rewrite of the original JavaFX app, which lives on branch `java`:
-same design and behaviour, now as two native processes and a Flatpak that
-bundles its own engine. No Java, no JVM heap to tune, no host libraries to
-install.
+It is a rewrite of the original JavaFX app, which still lives on the `java`
+branch. The design and behaviour are the same, but the app is now two native
+processes shipped as a Flatpak that bundles its own engine, so there is no Java
+to install and no JVM heap to tune.
 
 ```
 nyaa-paperd    Rust daemon   owns the wallpaper engines, scans the workshop,
@@ -29,35 +30,37 @@ nyaa-paperd    Rust daemon   owns the wallpaper engines, scans the workshop,
 nyaa-paper-qt  C++ / QML     the window: title, library, properties, playlists, settings
 ```
 
-They talk over D-Bus (`org.nyaa.Paper`; interfaces in `interfaces/*.xml`).
-The client builds the complete engine command line; the daemon only starts,
-schedules and stops engines. The daemon never needs to know what a wallpaper
-property is, and the UI can change without touching it.
+The two talk over D-Bus (`org.nyaa.Paper`, with the interfaces in
+`interfaces/*.xml`). The client builds the full engine command line, and the
+daemon only starts, schedules and stops engines. This way the daemon never
+needs to know what a wallpaper property is, and the UI can change without
+touching it.
 
-Wallpapers are rendered by
+The wallpapers themselves are rendered by
 [nyaa-wallpaperengine](https://github.com/diode701/nyaa-wallpaperengine), a fork
-of [linux-wallpaperengine](https://github.com/Almamu/linux-wallpaperengine) with
-the fixes this app needed (audio, web wallpapers, mouse input, Flatpak support).
+of [linux-wallpaperengine](https://github.com/Almamu/linux-wallpaperengine) that
+carries the fixes this app needed, such as audio, web wallpapers, mouse input
+and Flatpak support.
 
 ---
 
 ## What it can do
 
 - Run different wallpapers on different screens, each with its own settings and its own GPU
-- **Persistence** — settings are saved per monitor *and* per wallpaper on apply. Restore everything on next launch. **Load last** recalls the saved settings of any wallpaper/monitor pair without applying
-- **Playlists** — per-monitor, sequential or random, configurable interval, loop toggle. Video wallpapers play to the end of their actual duration
-- **Daemon** — closing or crashing the window never stops a wallpaper; reopening the app picks up what is running
-- **Keyboard-first** — every view is driven from the keyboard (`?` in the library shows the keys). The mouse works everywhere too
-- **Title screen** (skippable) and a library grid sized like the Java one, with animated previews: always, on hover, or off for slow machines
+- **Persistence** — settings are saved per monitor *and* per wallpaper when you apply them, and everything can be restored on the next launch. **Load last** brings back the saved settings of any wallpaper and monitor pair without applying them
+- **Playlists** — one per monitor, sequential or random, with a configurable interval and a loop toggle. Video wallpapers play to the end of their actual length
+- **Daemon** — closing the window, or even a crash, never stops a wallpaper, and reopening the app picks up whatever is running
+- **Keyboard-first** — every view can be driven from the keyboard (`?` in the library shows the keys), and the mouse works everywhere too
+- **Title screen** (skippable) and a library grid sized like the Java one, with animated previews that play always, on hover, or not at all for slow machines
 - **Properties** read from each wallpaper's `project.json` — 10 types: booleans, sliders, colours, combos, text, group headers, text inputs, file/directory pickers and scene textures
 - **Engine options** per monitor: volume, FPS limit, scaling, clamping, mouse, parallax, audio processing, fullscreen pause, particles
 - **GPU per wallpaper**: Default, DRI_PRIME (with device number) or NVIDIA PRIME offload, plus the `__GL_THREADED_OPTIMIZATIONS=0` toggle
-- **Screenshot on apply** into a folder you choose, one file per monitor — useful with pywal
-- **Themes** — nine palettes, or colours taken from the current wallpaper, from pywal, or from the system theme. Hover style, selection style, backdrop, tint and UI scale are configurable
+- **Screenshot on apply** into a folder you choose, one file per monitor, which is handy with pywal
+- **Themes** — nine palettes, or colours taken from the current wallpaper, pywal or the system theme. The hover and selection styles, backdrop, tint and UI scale can all be changed
 - **Monitor map** drawn from your real screen layout
 - **Tray** (`--tray` starts hidden); start on login is set up by hand for now, see [Start on login](#start-on-login)
-- Newly subscribed wallpapers appear live; unsubscribed ones disappear. Items that are not wallpapers (Wallpaper Engine "Asset" packs) are skipped
-- If an engine exits on its own, the status bar says which monitor it was
+- Newly subscribed wallpapers show up live and unsubscribed ones disappear, while items that are not wallpapers (Wallpaper Engine "Asset" packs) are skipped
+- If an engine exits on its own, the status bar tells you which monitor it was on
 
 ---
 
@@ -109,14 +112,14 @@ flatpak install --user ./nyaa-paper-0.3.1-x86_64.flatpak
 flatpak run io.github.diode701.NyaaPaper
 ```
 
-The KDE runtime (`org.kde.Platform` 6.11) comes from Flathub automatically. The
-bundle carries everything else, the wallpaper engine included.
+The KDE runtime (`org.kde.Platform` 6.11) is pulled from Flathub automatically,
+and the bundle carries everything else, the wallpaper engine included.
 
-**You need:** Wallpaper Engine installed through **Steam** (native Steam). Its
-assets are read from your Steam folder at runtime — they are paid content and
-are never included in this package.
+**You need** Wallpaper Engine installed through **Steam** (native Steam). Its
+assets are read from your Steam folder at runtime, since they are paid content
+and are never included in this package.
 
-**Flatpak Steam** is not granted by default yet. Workaround:
+**Flatpak Steam** is not granted access by default yet. As a workaround, run:
 
 ```
 flatpak override --user --filesystem=~/.var/app/com.valvesoftware.Steam/.local/share/Steam:ro io.github.diode701.NyaaPaper
@@ -127,10 +130,11 @@ then set the workshop path in Settings → Paths to
 
 ### Start on login
 
-The Settings toggle is disabled for now: inside the Flatpak the app cannot
-write your desktop's autostart entry (autostart through the XDG Background
-portal is in progress). Set it up once by hand; `--tray` starts the app hidden
-in the tray and waits for your desktop to be ready before opening.
+The Settings toggle is disabled for now, because inside the Flatpak the app
+cannot write your desktop's autostart entry (autostart through the XDG
+Background portal is in progress). Until then, set it up once by hand. The
+`--tray` flag starts the app hidden in the tray, and it waits for your desktop
+to be ready before opening.
 
 **KDE Plasma, GNOME, XFCE, Cinnamon, MATE, LXQt, Budgie** (anything that
 follows the XDG autostart standard): create
@@ -144,9 +148,9 @@ Exec=flatpak run io.github.diode701.NyaaPaper --tray
 X-GNOME-Autostart-enabled=true
 ```
 
-or add the app in your desktop's own autostart settings (KDE: System Settings →
-Autostart; GNOME: Tweaks → Startup Applications) and append `--tray` to its
-command.
+You can also add the app through your desktop's own autostart settings (KDE:
+System Settings → Autostart, GNOME: Tweaks → Startup Applications) and append
+`--tray` to its command.
 
 **Compositors and window managers without XDG autostart:**
 
@@ -157,10 +161,11 @@ command.
 | i3 | `exec --no-startup-id flatpak run io.github.diode701.NyaaPaper --tray` |
 | niri | `spawn-at-startup "flatpak" "run" "io.github.diode701.NyaaPaper" "--tray"` |
 
-Without a tray host (plain GNOME, a bare compositor) the app still starts after
-waiting at most 30 s. To stop starting on login, delete the file or the line.
-Built from source instead of the Flatpak, use the path of your `nyaa-paper`
-launcher in place of `flatpak run io.github.diode701.NyaaPaper`.
+Without a tray host (plain GNOME, or a bare compositor) the app still starts,
+after waiting at most 30 seconds. To stop it starting on login, delete the file
+or the line. If you built from source instead of using the Flatpak, put the
+path of your `nyaa-paper` launcher in place of
+`flatpak run io.github.diode701.NyaaPaper`.
 
 ---
 
@@ -173,14 +178,15 @@ make daemon && make gui      # cargo build; cmake + ninja in gui/build
 make test                    # Rust tests + C++ test suites
 ```
 
-Needs Rust (stable), Qt 6 (Quick, QuickControls2, DBus, Multimedia), CMake and
-Ninja, and a `linux-wallpaperengine` binary (`NYAA_ENGINE=/path/to/binary` or
-Settings → Paths).
+You need Rust (stable), Qt 6 (Quick, QuickControls2, DBus, Multimedia), CMake
+and Ninja, plus a `linux-wallpaperengine` binary, set with
+`NYAA_ENGINE=/path/to/binary` or in Settings → Paths.
 
-Run: start `daemon/target/debug/nyaa-paperd`, then `gui/build/nyaa-paper-qt`
-(`--tray` starts hidden). `NYAA_MOCK=1` runs the window without a daemon.
+To run it, start `daemon/target/debug/nyaa-paperd` and then
+`gui/build/nyaa-paper-qt` (`--tray` starts it hidden). `NYAA_MOCK=1` runs the
+window without a daemon.
 
-The Flatpak, engine included:
+To build the Flatpak, engine included:
 
 ```
 scripts/flatpak.sh            # build and install for the current user
@@ -304,10 +310,10 @@ A corrupt or missing `config.json` falls back to defaults instead of crashing.
 | NVIDIA | `__NV_PRIME_RENDER_OFFLOAD=1`, `__GLX_VENDOR_LIBRARY_NAME=nvidia` |
 
 "GL threaded optimisations off" sets `__GL_THREADED_OPTIMIZATIONS=0` in any
-mode; it helps with GLFW/OpenGL start-up crashes on some systems. GPU variables
-only work on hybrid graphics: with a MUX hard-wiring the display to one GPU, no
-variable can reroute it. NVIDIA is offered when the driver is detected (inside
-the Flatpak too).
+mode, which helps with GLFW/OpenGL start-up crashes on some systems. The GPU
+variables only work on hybrid graphics, because when a MUX hard-wires the
+display to one GPU, no variable can reroute it. NVIDIA is offered whenever its
+driver is detected, inside the Flatpak too.
 
 ---
 
@@ -331,42 +337,44 @@ property does not break the rest.
 ## Wallpaper layer and compositor overrides
 
 On Wayland the engine draws each wallpaper as a layer-shell surface on the
-**background** layer, with the namespace `linux-wallpaperengine`, below panels,
-icons and windows. Settings → Paths has a "Wayland layer" option, but it is
-**not implemented yet**: the value is saved and not passed to the engine.
+**background** layer, under the namespace `linux-wallpaperengine`, so it sits
+below panels, icons and windows. Settings → Paths has a "Wayland layer"
+option, but it is **not implemented yet**: the value is saved but not passed to
+the engine.
 
 To change how the wallpaper is stacked, use your compositor's own rules and
-match the namespace `linux-wallpaperengine`:
+match the `linux-wallpaperengine` namespace:
 
 - **Hyprland:** `layerrule` with `namespace:linux-wallpaperengine`
   (for example to change blur or animations on the wallpaper layer)
 - **Sway / other wlroots compositors:** their layer-shell options for the
   `linux-wallpaperengine` namespace
-- **KDE Plasma (KWin):** the wallpaper sits under the desktop. If Plasma's own
-  desktop wallpaper covers it, set Plasma's wallpaper to a plain or transparent
-  one so the engine's surface shows through
+- **KDE Plasma (KWin):** the wallpaper sits under the desktop, so if Plasma's
+  own wallpaper covers it, set Plasma's wallpaper to a plain or transparent one
+  and the engine's surface will show through
 
-On X11 the engine draws on the root window instead; layer rules do not apply.
+On X11 the engine draws on the root window instead, so layer rules do not apply.
 
 ---
 
 ## Troubleshooting
 
-- **A wallpaper does not start** — the status bar names the monitor. Run the engine by hand to see why:
+- **A wallpaper does not start** — the status bar names the monitor, and running the engine by hand shows why:
   `flatpak run --command=linux-wallpaperengine io.github.diode701.NyaaPaper --screen-root <output> --bg <workshop-id>`
   (output names: `kscreen-doctor -o`).
-- **No sound** — check "Don't auto-mute" on the Engine tab if other audio is playing; some web wallpapers only play sound after you click inside them.
+- **No sound** — if other audio is playing, check "Don't auto-mute" on the Engine tab. Some web wallpapers also only play sound after you click inside them.
 - **Wrong GPU / start-up crash on hybrid graphics** — try DRI_PRIME or NVIDIA, and the GL threaded optimisations toggle.
-- Neither the app nor the Flatpak needs `sudo`. Everything lives under `~/.config/nyaa-paper/` and the Flatpak's own folders.
+- Neither the app nor the Flatpak needs `sudo`, since everything lives under `~/.config/nyaa-paper/` and the Flatpak's own folders.
 
 ---
 
 ## Known issues
 
-- **Presets** (workshop items that only reference another wallpaper) do not start yet
-- Some scenes use features the engine does not support yet (light objects, a few script APIs); a few render blank
+- **Presets** (workshop items that only reference another wallpaper) need that wallpaper installed; if it is missing, the engine exits and the status bar says so
+- Shadows, light cookies and tube lights are not implemented yet, so a few scenes render blank
 - Flatpak Steam needs the manual override above
-- Screenshots of web and video wallpapers come out black (the library previews are unaffected)
+- Start on login has to be set up by hand in the Flatpak, see [Start on login](#start-on-login)
+- Screenshots of web wallpapers are untested in this release
 
 ---
 
@@ -379,11 +387,12 @@ history on branch `java`.
 
 ## Original Java version
 
-The JavaFX app (AUR `nyaa-paper-bin`, pre-compiled JARs) lives on branch
-[`java`](https://github.com/diode701/nyaapaper/tree/java) with its own README
-and changelog. This port keeps its design and fixes bugs found along the way:
-Load last only remembered the last wallpaper per monitor, an empty library
-wiped saved configs and playlists, and a corrupt config crashed start-up.
+The JavaFX app (AUR `nyaa-paper-bin`, pre-compiled JARs) lives on the
+[`java`](https://github.com/diode701/nyaapaper/tree/java) branch, with its own
+README and changelog. This port keeps its design and fixes the bugs found along
+the way: Load last only remembered the last wallpaper per monitor, an empty
+library wiped the saved configs and playlists, and a corrupt config crashed the
+app on start-up.
 
 ---
 
