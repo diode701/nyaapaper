@@ -374,7 +374,6 @@ On X11 the engine draws on the root window instead, so layer rules do not apply.
 - Shadows, light cookies and tube lights are not implemented yet, so a few scenes render blank
 - Flatpak Steam needs the manual override above
 - Start on login has to be set up by hand in the Flatpak, see [Start on login](#start-on-login)
-- Screenshots of web wallpapers are untested in this release
 
 ---
 
