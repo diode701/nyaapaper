@@ -38,7 +38,6 @@ Fixes found by daily use of 0.3.0, plus two engine fixes for screenshots.
 
 - Presets need the wallpaper they are based on installed; if it is missing the engine exits
 - Shadows, light cookies and tube lights are not implemented; a few scenes render blank
-- Screenshots of web wallpapers are untested in this release
 - Flatpak Steam needs a manual `flatpak override` (in the release notes)
 - Start on login needs a manual autostart entry in the Flatpak (README → Start on login)
 
@@ -230,7 +229,7 @@ Massive upgrade from v0.1.1. Adds wallpaper config persistence, full playlist sy
 
 ---
 
-## [0.1.1] — 2026-05-01
+## [0.1.1] — 2026-04-24
 
 Initial public release.
 
