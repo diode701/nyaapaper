@@ -1,5 +1,4 @@
-// PlaylistBridge against a real nyaa-paperd (run by scripts/e2e.sh on a
-// private bus). docs/TODO.md group D.
+// PlaylistBridge against a real nyaa-paperd on the session bus (run by hand).
 #include <cassert>
 #include <cstdio>
 

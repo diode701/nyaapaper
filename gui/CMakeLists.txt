@@ -217,7 +217,7 @@ target_link_libraries(controller_test PRIVATE Qt6::Core Qt6::Gui Qt6::Quick Qt6:
 add_test(NAME controller_test COMMAND controller_test)
 
 # PlaylistBridge against a real daemon; needs a session bus with nyaa-paperd,
-# so it is run by scripts/e2e.sh, not by ctest.
+# so it is run by hand, not by ctest.
 qt_add_executable(playlist_test
     tests/playlist_test.cpp
     src/bridge/PlaylistBridge.cpp

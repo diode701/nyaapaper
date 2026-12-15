@@ -43,7 +43,7 @@ int main()
     assert(descs[4].kind == Kind::Text);
     assert(descs[4].label == "A label");  // HTML stripped
 
-    // ---- Java PropertyParser parity (docs/TODO.md A1-A5) -------------------
+    // ---- Java PropertyParser parity -----------------------------------------
     const std::string loose = R"({
       "general": { "properties": {
         "b_str":  { "type": "bool",   "value": "true", "order": 1 },

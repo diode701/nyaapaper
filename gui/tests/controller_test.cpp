@@ -1,5 +1,5 @@
 // PropertiesController against the mock engine: what you edit is what runs,
-// and every monitor keeps its own wallpaper, options and GPU (docs/TODO.md C).
+// and every monitor keeps its own wallpaper, options and GPU.
 #include <cassert>
 #include <cstdio>
 
@@ -59,8 +59,7 @@ bool waitForStatus(PropertiesController &controller, const QString &expected)
 int main(int argc, char *argv[])
 {
     qputenv("QT_QPA_PLATFORM", "offscreen");
-    // NYAA_TEST_DAEMON=1 runs against a real nyaa-paperd (scripts/e2e-gpu.sh
-    // starts one on a private bus with a fake engine); otherwise the mock.
+    // NYAA_TEST_DAEMON=1 runs against a real nyaa-paperd; otherwise the mock.
     if (!qEnvironmentVariableIsSet("NYAA_TEST_DAEMON"))
         qputenv("NYAA_MOCK", "1");
     QStandardPaths::setTestModeEnabled(true);   // never touch the real ~/.config

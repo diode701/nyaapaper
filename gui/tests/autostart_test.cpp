@@ -1,4 +1,4 @@
-// Autostart files (TODO J5): written when enabled, removed when disabled.
+// Autostart files: written when enabled, removed when disabled.
 #include <cassert>
 #include <cstdio>
 

@@ -173,7 +173,7 @@ path of your `nyaa-paper` launcher in place of
 
 ```
 git clone https://github.com/diode701/nyaapaper.git
-cd nyaa-paper
+cd nyaapaper
 make daemon && make gui      # cargo build; cmake + ninja in gui/build
 make test                    # Rust tests + C++ test suites
 ```
@@ -189,8 +189,8 @@ window without a daemon.
 To build the Flatpak, engine included:
 
 ```
-scripts/flatpak.sh            # build and install for the current user
-scripts/flatpak.sh bundle     # ...and write a .flatpak bundle
+flatpak-builder --user --install --force-clean build-dir \
+    packaging/flatpak/io.github.diode701.NyaaPaper.json
 ```
 
 ---

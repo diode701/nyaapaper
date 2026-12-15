@@ -145,11 +145,8 @@ rendering work.
   the engine built from the public fork at a pinned commit; `libcef.so` stripped
 - Permissions: Wayland/X11, PulseAudio, DRI, own `org.nyaa.Paper`, read-only access to
   Steam's workshop folder and engine assets (never bundled), Pictures for screenshots
-- `scripts/flatpak.sh [bundle]` — ccache and a targeted build, so a one-file engine
-  change rebuilds in minutes instead of ~15
 - `v0.3.0-preview` GitHub pre-release with the `.flatpak` bundle
-- README rewritten for the port with fresh screenshots; `docs/CLIENT-API.md`,
-  `docs/TESTING.md`, `docs/AUDIT-JAVA-VS-CPP.md`
+- README rewritten for the port with fresh screenshots
 
 ### Known issues
 

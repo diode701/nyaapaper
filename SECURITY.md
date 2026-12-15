@@ -1,32 +1,31 @@
 # Security Policy
 
-Nyaa Paper downloads and runs wallpapers from the Steam Workshop as child processes of `linux-wallpaperengine`. This has a few real risk vectors — worth understanding before you trust it blindly.
+Nyaa Paper runs wallpapers you've subscribed to on the Steam Workshop by starting `linux-wallpaperengine` as a child process. Steam does the downloading, Nyaa Paper only reads what's already on disk, but the wallpapers themselves are third-party content, so it's worth understanding what that means before you trust it blindly.
 
 ## Supported versions
 
 | Version | Supported |
 |---------|-----------|
-| 0.2.x   | ✅ Active development |
-| < 0.2   | ❌ |
+| 0.3.x   | ✅ |
+| < 0.3 (the Java app) | ❌ |
 
 ## Reporting a vulnerability
 
-Wallpapers from the Workshop can contain arbitrary code through `project.json` properties, scene scripts, and shaders. While `linux-wallpaperengine` sandboxes some of this, **you should never assume safety.**
+If you find a vulnerability in Nyaa Paper itself, not in `linux-wallpaperengine` and not in a specific wallpaper, report it privately:
 
-If you find a vulnerability in Nyaa Paper itself — not in LWE, not in a specific wallpaper — report it privately:
-
+- **GitHub:** [Report a vulnerability](https://github.com/diode701/nyaapaper/security/advisories/new) (private, only you and I see it)
 - **Email:** undeadsan7@gmail.com
 - **Do not** open a public GitHub issue.
 
-You'll get an acknowledgment within 48 hours. After triage, a fix is prioritised and a security advisory published.
+I'll get back to you as soon as I can, and once it's fixed a security advisory goes up with the release.
 
 ## Scope
 
 **In scope:**
-- The Java application code (this repo)
-- The install / uninstall scripts
-- The build pipeline
+- The daemon (`nyaa-paperd`) and its D-Bus interface (`org.nyaa.Paper`)
+- The Qt client
+- The Flatpak packaging and its permissions: read-only access to Steam's workshop and Wallpaper Engine folders, `~/Pictures` for screenshots, and `~/.config/nyaa-paper`
 
 **Out of scope:**
-- Vulnerabilities in `linux-wallpaperengine` — report [upstream](https://github.com/Almamu/linux-wallpaperengine)
-- Malicious workshop content — use at your own risk
+- Vulnerabilities in `linux-wallpaperengine`, report them [upstream](https://github.com/Almamu/linux-wallpaperengine)
+- Malicious workshop content, since wallpapers can carry scripts and shaders and you run them at your own risk

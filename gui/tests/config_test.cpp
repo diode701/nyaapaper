@@ -42,7 +42,7 @@ int main()
     assert(expandUser("~/.cache/wal") != "~/.cache/wal");
     assert(expandUser("relative/path") == "relative/path");
 
-    // ---- WallpaperConfig per monitor: each monitor its own GPU (TODO C1) ----
+    // ---- WallpaperConfig per monitor: each monitor its own GPU ----
     const std::string wpPath = "/tmp/nyaa-config-test/wallpapers.json";
     std::remove(wpPath.c_str());
     WallpaperStore wallpapers(wpPath);
@@ -93,7 +93,7 @@ int main()
     assert(wallpapers.cleanupStale({}) == 0);
     assert(!wallpapers.load("eDP-1", "1234").empty());
 
-    // cleanupStale drops only unsubscribed wallpapers (TODO C7)
+    // cleanupStale drops only unsubscribed wallpapers
     assert(wallpapers.cleanupStale({"5678", "9999"}) == 1);
     assert(wallpapers.load("eDP-1", "1234").empty());
     assert(wallpapers.current("eDP-1").wallpaperId == "9999");
