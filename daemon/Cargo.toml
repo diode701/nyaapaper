@@ -3,6 +3,7 @@ name = "nyaa-paperd"
 version = "0.3.1"
 edition = "2024"
 rust-version = "1.89"
+license = "AGPL-3.0-or-later"
 
 [dependencies]
 nix = { version = "0.32", features = ["signal", "process"] }

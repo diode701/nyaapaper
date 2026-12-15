@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-AGPL%20v3-blue"></a>
+  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-AGPL%20v3%2B-blue"></a>
   <a href="https://github.com/diode701/nyaapaper/releases"><img src="https://img.shields.io/github/v/release/diode701/nyaapaper?include_prereleases&label=latest"></a>
 </p>
 
@@ -403,6 +403,6 @@ diode701 — design, code, upkeep
 
 ---
 
-[GNU AGPLv3](LICENSE.txt)
+[GNU AGPL v3.0 or later](LICENSE.txt)
 
 Meow
